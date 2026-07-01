@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.hieating.hi_eating_crawler.mapper.CrawlerMapper">
+    <update id="mergeCategoryByName">
+        MERGE INTO categories c
+        USING (
+            SELECT #{name} AS name
+            FROM dual
+        ) s
+        ON (c.name = s.name)
+        WHEN NOT MATCHED THEN
+            INSERT (name, created_at)
+            VALUES (s.name, SYSTIMESTAMP)
+    </update>
+
+    <select id="selectCategoryIdByName" resultType="long">
+        SELECT id
+        FROM categories
+        WHERE name = #{name}
+    </select>
+
+    <select id="selectProductIdByCategoryAndName" resultType="long">
+        SELECT id
+        FROM (
+            SELECT id
+            FROM products
+            WHERE category_id = #{categoryId}
+              AND name = #{name}
+            ORDER BY id
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <insert id="insertProduct">
+        INSERT INTO products (
+            category_id,
+            name,
+            description,
+            price,
+            view_count,
+            status,
+            created_at
+        )
+        VALUES (
+            #{categoryId},
+            #{name},
+            #{description},
+            #{price},
+            0,
+            'ON_SALE',
+            SYSTIMESTAMP
+        )
+    </insert>
+
+    <update id="updateProduct">
+        UPDATE products
+        SET description = #{description},
+            price = #{price},
+            status = 'ON_SALE',
+            updated_at = SYSTIMESTAMP
+        WHERE category_id = #{categoryId}
+          AND name = #{name}
+    </update>
+
+    <update id="mergeProductPicture">
+        MERGE INTO product_pictures pp
+        USING (
+            SELECT
+                #{productId} AS product_id,
+                #{pictureSavedLocation} AS picture_saved_location,
+                #{displayOrder} AS display_order
+            FROM dual
+        ) s
+        ON (pp.product_id = s.product_id AND pp.display_order = s.display_order)
+        WHEN MATCHED THEN
+            UPDATE SET
+                pp.picture_saved_location = s.picture_saved_location,
+                pp.updated_at = SYSTIMESTAMP
+        WHEN NOT MATCHED THEN
+            INSERT (
+                product_id,
+                picture_saved_location,
+                display_order,
+                created_at
+            )
+            VALUES (
+                s.product_id,
+                s.picture_saved_location,
+                s.display_order,
+                SYSTIMESTAMP
+            )
+    </update>
+
+    <select id="countProductOptionsByProductId" resultType="int">
+        SELECT COUNT(*)
+        FROM product_options
+        WHERE product_id = #{productId}
+    </select>
+
+    <insert id="insertProductOption">
+        INSERT INTO product_options (
+            product_id,
+            stock,
+            expire_date,
+            created_at
+        )
+        VALUES (
+            #{productId},
+            #{stock},
+            TRUNC(SYSDATE) + #{expireDays},
+            SYSTIMESTAMP
+        )
+    </insert>
+</mapper>

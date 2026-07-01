@@ -1,0 +1,23 @@
+# Build output
+target/
+*.class
+
+# Local configuration
+src/main/resources/application.properties
+.env
+*.env
+
+# Logs
+*.log
+
+# IDE metadata
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
