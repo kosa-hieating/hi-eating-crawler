@@ -10,6 +10,14 @@ src/main/resources/application.properties
 # Logs
 *.log
 
+# Maintenance script outputs
+scripts/maintenance/products_for_description.csv
+scripts/maintenance/product_description_missing.csv
+scripts/maintenance/update_product_descriptions.sql
+scripts/maintenance/product_picture_urls.csv
+scripts/maintenance/product_picture_download_failures.csv
+scripts/maintenance/update_product_picture_uris.sql
+
 # IDE metadata
 .classpath
 .project
